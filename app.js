@@ -293,7 +293,7 @@ function renderReport(data) {
   $("#rep-body").innerHTML = data.html.replace(/<div class="rep-actions">[\s\S]*?<\/div>\s*$/, "") + `
     <div class="rep-actions">
       <button class="btn btn-cta" type="button" id="rep-print">Enregistrer en PDF</button>
-      <button class="btn btn-ghost" type="button" id="rep-link">Copier le lien de mon rapport</button>
+      <button class="btn btn-ghost" type="button" id="rep-img">Télécharger l’image de mon résultat</button>
       <button class="btn btn-ghost" type="button" id="rep-share">Partager mon résultat</button>
     </div>`;
   show("report");
@@ -318,10 +318,7 @@ function renderReport(data) {
   }));
   $("#rep-print").addEventListener("click", downloadReportPDF);
   $("#rep-share").addEventListener("click", openShare);
-  $("#rep-link").addEventListener("click", async () => {
-    const ok = await copyText(siteBase() + "?t=" + encodeURIComponent(token));
-    PDFExport.toast(ok ? "<b>✓ Lien de votre rapport copié.</b><br>Gardez-le précieusement : il permet de rouvrir ce rapport sur n’importe quel appareil. Il vous a aussi été envoyé par e-mail." : "Copie impossible sur cet appareil.", ok ? "ok" : "err");
-  });
+  $("#rep-img").addEventListener("click", downloadResultImage);
   $$("[data-guide-buy]").forEach((link) => link.addEventListener("click", (ev) => { ev.preventDefault(); openGuideCheckout(); }));
 }
 
@@ -445,6 +442,21 @@ function storyCanvas() {
   g.fillStyle = "#111111"; g.font = font(800, 54); g.fillText("Faites aussi le test", W / 2, by + 84);
   g.fillStyle = "#a9b2c6"; g.font = font(600, 36); g.fillText(siteBase().replace(/^https?:\/\//, "").replace(/\/$/, ""), W / 2, 1810);
   return c;
+}
+
+/* Téléchargement direct de l’image du résultat (même visuel que la story Instagram) */
+async function downloadResultImage() {
+  try {
+    const blob = await new Promise((res, rej) => storyCanvas().toBlob((b) => (b ? res(b) : rej(new Error("Image vide"))), "image/png"));
+    const name = `ai-score-${meta.R}.png`;
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a"); a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 4000);
+    PDFExport.toast(`<b>✓ Votre image a été téléchargée</b><br>Fichier : <code>${esc(name)}</code><br>Vous la trouverez dans le dossier <b>Téléchargements</b> de votre appareil. Sur iPhone : app <b>Fichiers</b> › Téléchargements, ou appui long sur l’image pour l’enregistrer dans Photos. Sur Android : app <b>Fichiers</b> ou <b>Galerie</b>.`, "ok");
+  } catch (e) {
+    console.error(e);
+    PDFExport.toast("L’image n’a pas pu être créée sur cet appareil. Utilisez le bouton « Partager mon résultat ».", "err");
+  }
 }
 
 function openShare() {
