@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>AI Score : le guide « Rester indispensable à l’ère de l’IA »</title>
+<link rel="stylesheet" href="guide.css">
+</head>
+<body>
+<div id="guide-root">
+  <div class="guide-state"><div class="spinner" aria-hidden="true"></div><h1>Ouverture de votre guide…</h1><p id="guide-msg">Vérification de votre accès.</p></div>
+</div>
+<button class="print-btn" type="button" id="guide-pdf" hidden>Enregistrer en PDF</button>
+<script src="../pdf.js"></script>
+<script>
+/* Page d’accès au guide : le contenu n’est PAS dans ce fichier, il est délivré par le serveur après vérification de l’achat. */
+(function () {
+  const API_BASE = "https://azlvkzgkmlvdbwnxtaxx.supabase.co/functions/v1"; // même valeur que CONFIG.apiBase dans ../app.js, ex. "https://abcdefgh.supabase.co/functions/v1"
+  const root = document.getElementById("guide-root");
+  const msg = (t, h) => { root.innerHTML = '<div class="guide-state"><h1>' + h + '</h1><p>' + t + '</p></div>'; };
+  const t = new URLSearchParams(location.search).get("t");
+  if (!t) return msg("Ouvrez le lien reçu par e-mail après votre achat.", "Lien d’accès manquant");
+  const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+  (async function open() {
+    for (let i = 0; i < 25; i++) {
+      let res, data = {};
+      try { res = await fetch(API_BASE.replace(/\/$/, "") + "/guide?t=" + encodeURIComponent(t)); data = await res.json(); } catch { res = { status: 0 }; }
+      if (res.status === 200) { root.innerHTML = data.html; document.getElementById("guide-pdf").hidden = false; return; }
+      if (res.status === 402) { const m = document.getElementById("guide-msg"); if (m) m.textContent = "Votre paiement est en cours de confirmation. Cela prend en général quelques secondes…"; await sleep(3000); continue; }
+      if (res.status === 403) return msg("Ce guide correspond à une commande remboursée. Pour toute question, écrivez-nous.", "Accès retiré");
+      if (res.status === 404) return msg("Ce lien n’est pas valide. Copiez-le en entier depuis l’e-mail reçu, ou contactez-nous.", "Lien inconnu");
+      await sleep(3000);
+    }
+    msg("Nous n’avons pas encore reçu la confirmation de votre paiement. Rouvrez ce lien dans quelques minutes, ou utilisez celui de l’e-mail que vous allez recevoir.", "Paiement non confirmé pour l’instant");
+  })();
+
+  const btn = document.getElementById("guide-pdf");
+  const ATOMS = "p, h2, h3, h4, li, pre, tr, dt, dd, .box, .fig div, .task-grid > div, .ch-n, .lead, .recipe .tags";
+  btn.addEventListener("click", async () => {
+    if (btn.disabled) return;
+    const label = btn.textContent;
+    btn.disabled = true; btn.textContent = "Création du PDF… 0 %";
+    PDFExport.toast("Création du guide en PDF… Cela prend une vingtaine de secondes.", "busy");
+    let box;
+    try {
+      box = document.createElement("div");
+      box.className = "pdf-guide";
+      box.appendChild(document.querySelector(".cover").cloneNode(true));
+      document.querySelectorAll("main > *").forEach((el) => box.appendChild(el.cloneNode(true)));
+      box.querySelectorAll("[id]").forEach((e) => e.removeAttribute("id"));
+      document.body.appendChild(box);
+      const out = await PDFExport.render({
+        vendor: "../vendor/", box, bg: [251, 248, 242], atoms: ATOMS, breakBefore: ".part", keepWithNext: "h2, h3, h4, .ch-n, .lead", maxScale: 1.6,
+        footerLeft: "AI Score · Rester indispensable à l'ère de l'IA",
+        fileName: "ai-score-guide-rester-indispensable.pdf",
+        title: "Rester indispensable à l'ère de l'IA", subject: "Le guide complet AI Score", author: "AI Score",
+        onProgress: (p) => (btn.textContent = "Création du PDF… " + p + " %"),
+      });
+      PDFExport.toast(PDFExport.whereText(out.name, out.pages), "ok");
+    } catch (e) {
+      console.error(e);
+      PDFExport.toast("Le PDF n’a pas pu être créé sur cet appareil. Utilisez l’impression de votre navigateur et choisissez « Enregistrer au format PDF ».", "err");
+      setTimeout(() => window.print(), 600);
+    } finally {
+      if (box) box.remove();
+      btn.disabled = false; btn.textContent = label;
+    }
+  });
+})();
+</script>
+</body>
+</html>
