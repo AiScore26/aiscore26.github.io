@@ -39,7 +39,7 @@ h1,h2,h3{line-height:1.15;margin:0 0 .5em;letter-spacing:-.02em}
 .topbar{display:flex;justify-content:space-between;align-items:center;gap:12px;max-width:1080px;margin:0 auto;padding:18px 22px;font-size:.9rem;color:var(--mute)}
 .brand{font-weight:800;color:#fff;letter-spacing:.01em}
 .hero{padding-top:48px;padding-bottom:56px;text-align:center;position:relative}
-.hero::before{content:"";position:absolute;inset:-40px 0 auto;height:520px;background:radial-gradient(ellipse 60% 55% at 50% 0%,rgba(255,77,79,.22),transparent 70%);pointer-events:none;z-index:-1}
+.hero::before{content:"";position:absolute;inset:-200px 0 auto;height:680px;background:radial-gradient(ellipse 60% 286px at 50% 160px,rgba(255,77,79,.22),transparent 70%);pointer-events:none;z-index:-1}
 .alert-pill{display:inline-flex;align-items:center;gap:10px;background:rgba(255,77,79,.12);border:1px solid rgba(255,77,79,.45);color:#ffb3b4;border-radius:999px;padding:8px 18px;font-size:.92rem;font-weight:700;margin:0 0 26px}
 .pulse-dot{width:10px;height:10px;border-radius:50%;background:var(--red);box-shadow:0 0 0 0 rgba(255,77,79,.7);animation:pulse 1.6s infinite}
 @keyframes pulse{70%{box-shadow:0 0 0 12px rgba(255,77,79,0)}100%{box-shadow:0 0 0 0 rgba(255,77,79,0)}}
