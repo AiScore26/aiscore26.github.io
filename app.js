@@ -223,7 +223,7 @@ function renderPurchase() {
             <label class="consent"><input type="checkbox" id="b-news"><span>Je souhaite recevoir des conseils pour me protéger de l’IA par e-mail (facultatif, désinscription en un clic). <a href="${CONFIG.privacyUrl}" target="_blank" rel="noopener">Confidentialité</a>.</span></label>
             <p class="form-err" id="b-err" role="alert"></p>
             <button class="btn btn-cta btn-xl btn-block" type="submit" id="b-btn">Payer ${PRICE.report} et voir mon résultat</button>
-            <p class="form-note">🔒 Paiement sécurisé sur la page de notre prestataire de paiement, Squidlane.</p>
+            <p class="form-note">🔒 Paiement sécurisé, encaissé par Inflowpay sur une page de paiement Squidlane.</p>
           </form>
         </div>
         <div class="faq">
@@ -330,7 +330,7 @@ function openGuideCheckout() {
     <label class="consent"><input type="checkbox" id="g-cgv"><span>J’accepte les <a href="${CONFIG.cgvUrl}" target="_blank" rel="noopener">conditions générales de vente</a> et je demande l’accès immédiat au guide. Je reconnais qu’une fois l’accès ouvert, je renonce à mon droit de rétractation.</span></label>
     <p class="form-err" id="g-err" role="alert"></p>
     <button class="btn btn-cta btn-xl btn-block" type="button" id="g-go">Continuer vers le paiement</button>
-    <p class="form-note">🔒 Paiement sécurisé sur Squidlane.</p>`);
+    <p class="form-note">🔒 Paiement sécurisé, encaissé par Inflowpay sur une page de paiement Squidlane.</p>`);
   $("#g-go", m).addEventListener("click", async () => {
     if (!$("#g-cgv", m).checked) { $("#g-err", m).textContent = "Cochez la case des conditions de vente pour continuer."; return; }
     const btn = $("#g-go", m); btn.disabled = true; btn.textContent = "Redirection vers le paiement…";
