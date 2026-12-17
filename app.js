@@ -510,7 +510,15 @@ $$("[data-start]").forEach((b) => b.addEventListener("click", startQuiz));
 (async function boot() {
   load();
   const qs = new URLSearchParams(location.search);
-  if (qs.get("t")) return openReport(qs.get("t"));
+  if (qs.get("t")) {
+    await openReport(qs.get("t"));
+    // Lien « &guide=1 » (e-mail de vente du guide) : ouvre directement l’achat du guide sous le rapport
+    if (qs.get("guide") === "1" && document.querySelector("[data-guide-buy]")) {
+      document.getElementById("guide-offer")?.scrollIntoView({ block: "start" });
+      openGuideCheckout();
+    }
+    return;
+  }
   if (qs.get("achat")) {
     try {
       const { status, data } = await api("/score?session=" + encodeURIComponent(qs.get("achat")));
